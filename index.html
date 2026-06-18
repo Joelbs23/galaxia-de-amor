@@ -25,9 +25,9 @@
 
         .texto-central {
             position: absolute;
-            top: 50%;
+            top: 15%;
             left: 50%;
-            transform: translate(-50%, -50%);
+            transform: translateX(-50%);
             color: #ffffff;
             text-align: center;
             z-index: 10;
@@ -37,8 +37,14 @@
         .texto-central h1 {
             font-size: 2.5rem;
             color: #ff69b4;
-            margin-bottom: 1rem;
+            margin-bottom: 0.8rem;
             text-shadow: 0 0 15px #ff1493;
+            animation: brillo 2s ease-in-out infinite;
+        }
+
+        @keyframes brillo {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.6; }
         }
 
         .texto-central p {
@@ -70,27 +76,26 @@
 
     <script>
         const escena = document.getElementById('escena');
-        const numEstrellas = 250;
-        const numCorazones = 40;
+        const numEstrellas = 300;
+        const numCorazones = 50;
+        
         let angulo = 0;
         let escala = 1;
         let arrastrando = false;
         let ultimaX = 0;
-        let ultimaY = 0;
 
-        // Colores temática amor y galaxia
         const colores = ['#ffffff', '#ff69b4', '#ff1493', '#add8e6', '#f0e68c', '#ffc0cb'];
+        const elementos = [];
 
         // Crear estrellas
         for(let i = 0; i < numEstrellas; i++) {
-            const estrella = document.createElement('div');
-            estrella.classList.add('estrella');
-            const tam = Math.random() * 3 + 1;
-            const radio = Math.random() * 200 + 50;
-            const ang = Math.random() * Math.PI * 2;
-            const x = Math.cos(ang) * radio;
-            const y = Math.sin(ang) * radio;
+            const tam = Math.random() * 3 + 0.5;
+            const radio = Math.random() * 250 + 50;
+            const anguloInicial = Math.random() * Math.PI * 2;
+            const x = Math.cos(anguloInicial) * radio;
+            const y = Math.sin(anguloInicial) * radio;
 
+            const estrella = document.createElement('div');
             estrella.style.position = 'absolute';
             estrella.style.left = `calc(50% + ${x}px)`;
             estrella.style.top = `calc(50% + ${y}px)`;
@@ -98,85 +103,77 @@
             estrella.style.height = `${tam}px`;
             estrella.style.borderRadius = '50%';
             estrella.style.background = colores[Math.floor(Math.random() * colores.length)];
-            estrella.style.opacity = Math.random() * 0.8 + 0.2;
-            estrella.style.boxShadow = `0 0 ${tam + 2}px ${estrella.style.background}`;
+            estrella.style.opacity = Math.random() * 0.7 + 0.3;
+            estrella.style.styleShadow = `0 0 ${tam + 2}px ${estrella.style.background}`;
 
             escena.appendChild(estrella);
+            elementos.push({ tipo: 'estrella', el: estrella, radio: radio, angulo: anguloInicial });
         }
 
         // Crear corazones
         for(let i = 0; i < numCorazones; i++) {
-            const corazon = document.createElement('div');
-            const tam = Math.random() * 15 + 5;
-            const radio = Math.random() * 150 + 30;
-            const ang = Math.random() * Math.PI * 2;
-            const x = Math.cos(ang) * radio;
-            const y = Math.sin(ang) * radio;
+            const tam = Math.random() * 12 + 4;
+            const radio = Math.random() * 200 + 30;
+            const anguloInicial = Math.random() * Math.PI * 2;
+            const x = Math.cos(anguloInicial) * radio;
+            const y = Math.sin(anguloInicial) * radio;
 
+            const corazon = document.createElement('div');
             corazon.innerHTML = `
                 <svg width="${tam}" height="${tam}" viewBox="0 0 24 24" fill="#ff3366">
                     <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
                 </svg>
             `;
-
             corazon.style.position = 'absolute';
             corazon.style.left = `calc(50% + ${x}px)`;
             corazon.style.top = `calc(50% + ${y}px)`;
             corazon.style.transform = `translate(-50%, -50%)`;
-            corazon.style.opacity = Math.random() * 0.7 + 0.3;
+            corazon.style.opacity = Math.random() * 0.6 + 0.4;
 
             escena.appendChild(corazon);
+            elementos.push({ tipo: 'corazon', el: corazon, radio: radio, angulo: anguloInicial });
         }
 
-        // Controles interactivos
+        // Controles del usuario
         escena.addEventListener('mousedown', (e) => {
             arrastrando = true;
             ultimaX = e.clientX;
-            ultimaY = e.clientY;
         });
 
         escena.addEventListener('mousemove', (e) => {
             if(arrastrando) {
                 const deltaX = e.clientX - ultimaX;
-                angulo += deltaX * 0.005;
+                angulo += deltaX * 0.003;
                 ultimaX = e.clientX;
-                ultimaY = e.clientY;
-                actualizarPosiciones();
             }
         });
 
-        escena.addEventListener('mouseup', () => {
-            arrastrando = false;
-        });
+        escena.addEventListener('mouseup', () => arrastrando = false);
+        escena.addEventListener('mouseleave', () => arrastrando = false);
 
         escena.addEventListener('wheel', (e) => {
             e.preventDefault();
             escala += e.deltaY * -0.001;
-            escala = Math.min(Math.max(0.5, escala), 2);
-            actualizarPosiciones();
+            escala = Math.min(Math.max(0.6, escala), 2);
         });
 
-        function actualizarPosiciones() {
-            const elementos = document.querySelectorAll('.estrella, svg');
-            elementos.forEach((el, index) => {
-                const radio = parseFloat(el.style.left) - window.innerWidth/2;
-                const anguloOriginal = Math.atan2(parseFloat(el.style.top) - window.innerHeight/2, radio);
-                const nuevoAngulo = anguloOriginal + angulo;
-                const nuevoRadio = Math.sqrt(Math.pow(radio, 2)) * escala;
+        // Bucle de animación continuo
+        function animar() {
+            angulo += 0.002;
+            
+            elementos.forEach(item => {
+                const x = Math.cos(item.angulo + angulo) * item.radio * escala;
+                const y = Math.sin(item.angulo + angulo) * item.radio * escala;
 
-                const x = Math.cos(nuevoAngulo) * nuevoRadio + window.innerWidth/2;
-                const y = Math.sin(nuevoAngulo) * nuevoRadio + window.innerHeight/2;
-
-                el.style.left = `${x}px`;
-                el.style.top = `${y}px`;
+                item.el.style.left = `calc(50% + ${x}px)`;
+                item.el.style.top = `calc(50% + ${y}px)`;
             });
+
+            requestAnimationFrame(animar);
         }
 
-        // Animación suave
-        setInterval(() => {
-            angulo += 0.002;
-            actualizarPosiciones();
-        }, 50);
+        // Iniciar animación
+        animar();
     </script>
 </body>
 </html>
