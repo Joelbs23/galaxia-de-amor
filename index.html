@@ -25,31 +25,33 @@
 
         .texto-central {
             position: absolute;
-            top: 15%;
+            top: 12%;
             left: 50%;
             transform: translateX(-50%);
             color: #ffffff;
             text-align: center;
             z-index: 10;
             pointer-events: none;
+            width: 90%;
         }
 
         .texto-central h1 {
-            font-size: 2.5rem;
+            font-size: 1.8rem;
             color: #ff69b4;
-            margin-bottom: 0.8rem;
+            margin-bottom: 1rem;
             text-shadow: 0 0 15px #ff1493;
-            animation: brillo 2s ease-in-out infinite;
+            animation: brillo 2.5s ease-in-out infinite;
+        }
+
+        .texto-central p {
+            font-size: 1.3rem;
+            color: #f8d7e8;
+            text-shadow: 0 0 8px #ff69b4;
         }
 
         @keyframes brillo {
             0%, 100% { opacity: 1; }
-            50% { opacity: 0.6; }
-        }
-
-        .texto-central p {
-            font-size: 1.2rem;
-            color: #e0e0e0;
+            50% { opacity: 0.7; }
         }
 
         .instrucciones {
@@ -66,11 +68,11 @@
 <body>
     <div id="escena">
         <div class="texto-central">
-            <h1>Eres Especial ✨</h1>
-            <p>Creando tu universo...</p>
+            <h1>lo daré todo para conquistar tu corazón unico y especial preciosa</h1>
+            <p>Me encantas lais 💗</p>
         </div>
         <div class="instrucciones">
-            Arrastra para rotar | Scroll para acercar y alejar
+            Arrastra para girar | Scroll para acercar o alejar ✨
         </div>
     </div>
 
@@ -104,13 +106,13 @@
             estrella.style.borderRadius = '50%';
             estrella.style.background = colores[Math.floor(Math.random() * colores.length)];
             estrella.style.opacity = Math.random() * 0.7 + 0.3;
-            estrella.style.styleShadow = `0 0 ${tam + 2}px ${estrella.style.background}`;
+            estrella.style.boxShadow = `0 0 ${tam + 3}px ${estrella.style.background}`;
 
             escena.appendChild(estrella);
-            elementos.push({ tipo: 'estrella', el: estrella, radio: radio, angulo: anguloInicial });
+            elementos.push({ el: estrella, radio: radio, angulo: anguloInicial });
         }
 
-        // Crear corazones
+        // Crear corazones pequeños
         for(let i = 0; i < numCorazones; i++) {
             const tam = Math.random() * 12 + 4;
             const radio = Math.random() * 200 + 30;
@@ -131,10 +133,10 @@
             corazon.style.opacity = Math.random() * 0.6 + 0.4;
 
             escena.appendChild(corazon);
-            elementos.push({ tipo: 'corazon', el: corazon, radio: radio, angulo: anguloInicial });
+            elementos.push({ el: corazon, radio: radio, angulo: anguloInicial });
         }
 
-        // Controles del usuario
+        // Controles de interacción
         escena.addEventListener('mousedown', (e) => {
             arrastrando = true;
             ultimaX = e.clientX;
@@ -157,7 +159,7 @@
             escala = Math.min(Math.max(0.6, escala), 2);
         });
 
-        // Bucle de animación continuo
+        // Animación continua
         function animar() {
             angulo += 0.002;
             
@@ -172,7 +174,6 @@
             requestAnimationFrame(animar);
         }
 
-        // Iniciar animación
         animar();
     </script>
 </body>
